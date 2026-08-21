@@ -1,26 +1,139 @@
 keywords:
+  quiebra:
+    - quiebra
+    - declaracion de quiebra
+    - peticion de quiebra
   concurso_preventivo:
     - concurso preventivo
     - concurso de acreedores
     - acuerdo preventivo
+  insolvencia:
+    - cesacion de pagos
+    - insolvencia
+    - incapaz de pago
   liquidacion:
     - liquidacion judicial
     - liquidacion voluntaria
     - disolucion
   otros:
-    - quiebra
     - verificacion de creditos
     - llamado a acreedores
-    - fallido
-    - insolvencia
     - permisos de pesca
-    
+
+
 scrapers:
   chubut:
     enabled: true
+    display_name: "Chubut"
     base_url: "https://boletin.chubut.gov.ar/"
+    max_pages: 10
+  gba:
+    enabled: true
+    display_name: "Buenos Aires (Provincia)"
+    base_url: "https://www.boletinoficial.gba.gob.ar/"
+    max_pages: 10
+  catamarca:
+    enabled: true
+    display_name: "Catamarca"
+    base_url: "https://portal.catamarca.gob.ar/ui/boletin/"
+    max_pages: 10
+  chaco:
+    enabled: true
+    display_name: "Chaco"
+    base_url: "https://chaco.gob.ar/boficial/boletin"
+    max_pages: 10
+  caba:
+    enabled: true
+    display_name: "CABA"
+    base_url: "https://boletinoficial.buenosaires.gob.ar/"
+    max_pages: 10
+  cordoba:
+    enabled: true
+    display_name: "Córdoba"
+    base_url: "https://boletinoficial.cba.gov.ar/"
+    max_pages: 10
+  corrientes:
+    enabled: true
+    display_name: "Corrientes"
+    base_url: "https://boletinoficial.corrientes.gob.ar/"
+    max_pages: 10
+  entre_rios:
+    enabled: true
+    display_name: "Entre Ríos"
+    base_url: "https://portal.entrerios.gov.ar/gobernacion/imprenta/pf/boletinoficial/1605"
+    max_pages: 10
+  jujuy:
+    enabled: true
+    display_name: "Jujuy"
+    base_url: "https://boletinoficial.jujuy.gob.ar/"
+    max_pages: 10
+  la_pampa:
+    enabled: true
+    display_name: "La Pampa"
+    base_url: "https://boletinoficial.lapampa.gob.ar/"
+    max_pages: 10
+  la_rioja:
+    enabled: true
+    display_name: "La Rioja"
+    base_url: "http://www.boletinofilarioja.com.ar/"
+    max_pages: 10
+  mendoza:
+    enabled: true
+    display_name: "Mendoza"
+    base_url: "https://www.mendoza.gov.ar/boletinoficial/"
+    max_pages: 10
+  misiones:
+    enabled: true
+    display_name: "Misiones"
+    base_url: "https://www.boletin.misiones.gov.ar/"
+    max_pages: 10
+  neuquen:
+    enabled: true
+    display_name: "Neuquén"
+    base_url: "https://boficial.neuquen.gov.ar/"
+    max_pages: 10
+  rio_negro:
+    enabled: true
+    display_name: "Río Negro"
+    base_url: "https://boletinoficial.rionegro.gov.ar/"
+    max_pages: 10
+  salta:
+    enabled: true
+    display_name: "Salta"
+    base_url: "https://boletinoficialsalta.gob.ar/"
+    max_pages: 10
+  san_juan:
+    enabled: true
+    display_name: "San Juan"
+    base_url: "https://boletinoficial.sanjuan.gob.ar/"
+    max_pages: 10
+  santa_cruz:
+    enabled: true
+    display_name: "Santa Cruz"
+    base_url: "https://boletinoficial.santacruz.gob.ar/"
+    max_pages: 10
+  santa_fe:
+    enabled: true
+    display_name: "Santa Fe"
+    base_url: "https://www.santafe.gob.ar/boletinoficial/"
+    max_pages: 10
+  santiago_del_estero:
+    enabled: true
+    display_name: "Santiago del Estero"
+    base_url: "http://www.boletinsde.gov.ar/"
+    max_pages: 10
+  tierra_del_fuego:
+    enabled: true
+    display_name: "Tierra del Fuego"
+    base_url: "https://www.tierradelfuego.gob.ar/boletin-oficial/"
+    max_pages: 10
+  tucuman:
+    enabled: true
+    display_name: "Tucumán"
+    base_url: "https://boletin.tucuman.gov.ar/"
     max_pages: 10
   nacional:
     enabled: true
+    display_name: "Nacional"
     base_url: "https://www.boletinoficial.gob.ar/"
     max_pages: 10
