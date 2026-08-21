@@ -27,6 +27,11 @@ scrapers:
     display_name: "Chubut"
     base_url: "https://boletin.chubut.gov.ar/"
     max_pages: 10
+  chaco:
+    enabled: true
+    display_name: "Chaco"
+    base_url: "https://chaco.gob.ar/boletin"
+    max_pages: 10
   gba:
     enabled: true
     display_name: "Buenos Aires (Provincia)"
@@ -36,11 +41,6 @@ scrapers:
     enabled: true
     display_name: "Catamarca"
     base_url: "https://portal.catamarca.gob.ar/ui/boletin/"
-    max_pages: 10
-  chaco:
-    enabled: true
-    display_name: "Chaco"
-    base_url: "https://chaco.gob.ar/boficial/boletin"
     max_pages: 10
   caba:
     enabled: true
@@ -60,7 +60,7 @@ scrapers:
   entre_rios:
     enabled: true
     display_name: "Entre Ríos"
-    base_url: "https://portal.entrerios.gov.ar/gobernacion/imprenta/pf/boletinoficial/1605"
+    base_url: "https://portal.entrerios.gov.ar/consultas/boletin"
     max_pages: 10
   jujuy:
     enabled: true
@@ -135,5 +135,3 @@ scrapers:
   nacional:
     enabled: true
     display_name: "Nacional"
-    base_url: "https://www.boletinoficial.gob.ar/"
-    max_pages: 10
