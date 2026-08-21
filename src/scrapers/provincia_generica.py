@@ -26,20 +26,26 @@ class ProvinciaGenericaScraper(BaseScraper):
         try:
             response = session.get(self.base_url, timeout=15, verify=False)
             
-            if response.status_code in [403, 503, 500] or "cloudflare" in response.text.lower():
-                raise Exception("El sitio está bloqueando solicitudes automatizadas (Cloudflare) o tiene errores internos.")
+            # 1. Detección de Cloudflare o bloqueos de servidor
+            if response.status_code in [403, 503, 500] or "cloudflare" in response.text.lower() or "access denied" in response.text.lower():
+                raise Exception("Protección anti-bots (Cloudflare) activa. Se requiere un navegador real o servicio profesional (ej. Dateas).")
             
             response.raise_for_status()
+            
+            # 2. Detección de SPAs (Sitios que cargan contenido con JavaScript)
+            # Si el HTML es muy corto o tiene contenedores típicos de React/Vue vacíos, no podremos scrapearlo con requests.
+            if 'id="app"' in response.text.lower() or 'div id="root"' in response.text.lower() or len(response.text) < 3000:
+                raise Exception("El sitio carga su contenido dinámicamente con JavaScript (SPA). Este método de escaneo ligero no puede ejecutar JS.")
+            
             soup = BeautifulSoup(response.text, 'html.parser')
             
-            # Buscar enlaces que parezcan boletines (PDFs o páginas de edición)
+            # Buscar enlaces que parezcan boletines
             links = soup.find_all('a', href=True)
             candidate_links = []
             
             for link in links:
                 href = link['href'].lower()
                 if '.pdf' in href or 'boletin' in href or 'edicion' in href or 'descarga' in href:
-                    # Construir URL absoluta si es relativa
                     if href.startswith('http'):
                         full_url = href
                     elif href.startswith('//'):
@@ -54,7 +60,6 @@ class ProvinciaGenericaScraper(BaseScraper):
             
             if candidate_links:
                 bulletins = []
-                # Limitar a 'count' y eliminar duplicados manteniendo el orden
                 for i, link in enumerate(list(dict.fromkeys(candidate_links))[:count]):
                     bulletins.append(Bulletin(
                         number=i+1, 
@@ -64,6 +69,9 @@ class ProvinciaGenericaScraper(BaseScraper):
                     ))
                 return bulletins
 
-            raise Exception("No se encontraron enlaces a boletines. El sitio puede haber cambiado su estructura.")
+            raise Exception("No se encontraron enlaces a boletines en la página principal. La estructura del sitio puede haber cambiado.")
+            
+        except requests.exceptions.ConnectionError:
+            raise Exception("Error de conexión. El sitio puede estar caído temporalmente o bloqueando la IP del servidor.")
         except Exception as e:
-            raise Exception(f"⚠️ Error al conectar con {display_name}. (Detalle: {str(e)})")
+            raise Exception(f"{str(e)}")
