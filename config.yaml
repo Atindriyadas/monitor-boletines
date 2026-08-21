@@ -1,0 +1,28 @@
+keywords:
+  quiebra:
+  - quiebra
+  - declaracion de quiebra
+  - peticion de quiebra
+  concurso_preventivo:
+  - concurso preventivo
+  - concurso de acreedores
+  - acuerdo preventivo
+  insolvencia:
+  - cesacion de pagos
+  - insolvencia
+  - incapaz de pago
+  liquidacion:
+  - liquidacion judicial
+  - liquidacion voluntaria
+  - disolucion
+  otros:
+  - verificacion de creditos
+  - llamado a acreedores
+  - fallido
+  - fallida
+  - rolinho
+scrapers:
+  chubut:
+    enabled: true
+    base_url: https://boletin.chubut.gov.ar/
+    max_pages: 10
