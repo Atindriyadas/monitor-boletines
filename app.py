@@ -9,9 +9,8 @@ from src.scrapers.nacional import NacionalScraper
 from src.parsers.pdf_parser import PDFParser
 from src.detectors.keyword_detector import KeywordDetector
 
-st.set_page_config(page_title="Monitor de Boletines", page_icon="", layout="wide")
+st.set_page_config(page_title="Monitor de Boletines", page_icon="📰", layout="wide")
 
-# --- CARGAR Y GESTIONAR CONFIGURACIÓN ---
 CONFIG_FILE = 'config.yaml'
 
 def load_config():
@@ -25,32 +24,26 @@ def save_config(config):
 config = load_config()
 detector = KeywordDetector(CONFIG_FILE)
 
-st.title(" Monitor de Boletines Oficiales")
+st.title("📰 Monitor de Boletines Oficiales")
 st.markdown("### Detección de Quiebras, Concursos y Problemas Económicos")
 
-# --- BARRA LATERAL: CONFIGURACIÓN Y PALABRAS CLAVE ---
 st.sidebar.header("⚙️ Configuración")
-
 source_option = st.sidebar.radio("Seleccionar Boletín:", ["Solo Chubut", "Solo Nacional", "Ambos"])
 num_bulletins = st.sidebar.slider("Boletines a revisar (por fuente)", min_value=1, max_value=10, value=3)
 
 st.sidebar.markdown("---")
-st.sidebar.header(" Gestión de Palabras Clave")
+st.sidebar.header("🔑 Gestión de Palabras Clave")
 
-# Interfaz para agregar/eliminar palabras clave
 for category, keywords in config['keywords'].items():
     st.sidebar.markdown(f"**{category.replace('_', ' ').title()}**")
-    
-    # Mostrar palabras existentes con botón de eliminar
     for kw in keywords:
         col1, col2 = st.sidebar.columns([4, 1])
         col1.markdown(f"• {kw}")
-        if col2.button("️", key=f"del_{category}_{kw}"):
+        if col2.button("🗑️", key=f"del_{category}_{kw}"):
             config['keywords'][category].remove(kw)
             save_config(config)
-            st.rerun() # Recargar la app para aplicar cambios
+            st.rerun()
     
-    # Input para agregar nueva palabra
     new_kw = st.sidebar.text_input(f"Agregar a {category}", key=f"add_{category}")
     if st.sidebar.button("➕ Agregar", key=f"btn_{category}"):
         if new_kw.strip() and new_kw.strip() not in config['keywords'][category]:
@@ -59,30 +52,27 @@ for category, keywords in config['keywords'].items():
             st.rerun()
 
 st.sidebar.markdown("---")
-st.sidebar.info(" Los cambios en palabras clave se guardan en `config.yaml`.")
+st.sidebar.info("💡 Los cambios en palabras clave se guardan en `config.yaml`.")
 
-# --- LÓGICA DE BÚSQUEDA ---
-if st.sidebar.button(" Buscar", type="primary"):
+if st.sidebar.button("🔍 Buscar", type="primary"):
     with st.spinner("Iniciando búsqueda..."):
         try:
             scrapers_to_run = []
             if source_option in ["Solo Chubut", "Ambos"]:
                 scrapers_to_run.append(("Chubut", ChubutScraper(config['scrapers']['chubut'])))
             if source_option in ["Solo Nacional", "Ambos"]:
-                scrapers_to_run.append(("Nacional", NacionalScraper({'base_url': 'https://www.boletinoficial.gob.ar/', 'max_pages': 10})))
+                scrapers_to_run.append(("Nacional", NacionalScraper(config['scrapers']['nacional'])))
 
             all_results = []
             
             for source_name, scraper in scrapers_to_run:
-                st.info(f" Conectando con Boletín {source_name}...")
+                st.info(f"📡 Conectando con Boletín {source_name}...")
                 try:
                     bulletins = scraper.get_latest_bulletins(num_bulletins)
                     progress_bar = st.progress(0)
                     
                     for i, bulletin in enumerate(bulletins):
                         progress_bar.progress((i + 1) / len(bulletins))
-                        
-                        # MEJORA 1: Logs detallados en consola
                         print(f"\n[DEBUG] Descargando Boletín {source_name} N° {bulletin.number}...")
                         
                         try:
@@ -96,12 +86,12 @@ if st.sidebar.button(" Buscar", type="primary"):
                                 for match in matches:
                                     all_results.append({
                                         'Fuente': bulletin.source,
-                                        'Boletín': bulletin.number,
+                                        'Boletín': f"N° {bulletin.number}",
                                         'Fecha': bulletin.date.strftime('%d/%m/%Y') if hasattr(bulletin.date, 'strftime') else 'N/A',
-                                        'Categoría': match.keyword_category,
-                                        'Palabra Clave': match.keyword_found,
+                                        'Categoría': match.keyword_category.replace('_', ' ').title(),
+                                        'Palabra Clave': f"🔹 {match.keyword_found}",
                                         'Página': match.page_number,
-                                        'Contexto': match.context[:250],
+                                        'Contexto': match.context[:250] + "..." if len(match.context) > 250 else match.context,
                                         'URL': bulletin.url
                                     })
                             else:
@@ -117,10 +107,9 @@ if st.sidebar.button(" Buscar", type="primary"):
                     print(f"[DEBUG] -> ❌ Error general en {source_name}: {str(e)}")
                     st.error(f"❌ Error en {source_name}: {str(e)}")
 
-            # --- MOSTRAR RESULTADOS ---
             st.markdown("---")
             if all_results:
-                st.success(f" ¡Se encontraron **{len(all_results)}** coincidencias en total!")
+                st.success(f"🎯 ¡Se encontraron **{len(all_results)}** coincidencias en total!")
                 df = pd.DataFrame(all_results)
                 
                 col1, col2 = st.columns(2)
@@ -131,10 +120,31 @@ if st.sidebar.button(" Buscar", type="primary"):
                 
                 df_filtered = df[df['Categoría'].isin(cat_filter) & df['Fuente'].isin(source_filter)]
                 
-                st.dataframe(df_filtered, use_container_width=True, height=400)
+                # MEJORA CLAVE: Configuración de columna para mostrar la URL como un enlace clicable
+                st.dataframe(
+                    df_filtered,
+                    use_container_width=True,
+                    height=450,
+                    column_config={
+                        "URL": st.column_config.LinkColumn(
+                            "Enlace al Boletín",
+                            help="Haz clic para abrir el PDF o la página web del boletín",
+                            display_text="🔗 Abrir Boletín"
+                        ),
+                        "Contexto": st.column_config.TextColumn(
+                            "Contexto",
+                            width="large"
+                        )
+                    }
+                )
                 
                 csv = df_filtered.to_csv(index=False).encode('utf-8')
-                st.download_button(" Descargar Resultados en CSV", data=csv, file_name=f"alertas_boletines_{datetime.now().strftime('%Y%m%d')}.csv", mime="text/csv")
+                st.download_button(
+                    label="📥 Descargar Resultados en CSV",
+                    data=csv,
+                    file_name=f"alertas_boletines_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
+                    mime="text/csv"
+                )
             else:
                 st.info("ℹ️ Todo limpio. No se encontraron palabras clave de riesgo en los boletines revisados.")
 
